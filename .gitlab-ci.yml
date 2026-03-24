@@ -1,0 +1,51 @@
+﻿image: node:18
+
+stages:
+  - test
+  - build
+  - deploy
+  - cleanup
+
+variables:
+  ENVIRONMENT: "staging"
+
+cache:
+  key: "node_modules"
+  paths:
+    - node_modules/
+
+test_job:
+  stage: test
+  script:
+    - echo "Running tests..."
+    - npm install
+    - npm tst
+
+format_check:
+  stage: test
+  script:
+    - npm install eslint
+    - npx eslint index.js
+
+build_job:
+  stage: build
+  script:
+    - echo "Building the applicaton..."
+    - npm run build
+  artifacts:
+    paths:
+      - build.log
+
+deploy_job:
+  stage: deploy
+  script:
+    - echo "Deploying to $ENVIRONMENT environment..."
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  when: manual
+
+cleanup:
+  stage: cleanup
+  script:
+    - rm -rf node_modules
+    - echo "Cleanup complete."
