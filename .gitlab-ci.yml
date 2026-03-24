@@ -10,7 +10,7 @@ variables:
   ENVIRONMENT: "staging"
 
 cache:
-  key: "node_modules"
+  key: "static"
   paths:
     - node_modules/
 
@@ -20,6 +20,8 @@ test_job:
     - echo "Running tests..."
     - npm install
     - npm tst
+  after_script:
+    - echo "Pipeline completed. Check for any errors."
 
 format_check:
   stage: test
@@ -30,19 +32,24 @@ format_check:
 build_job:
   stage: build
   script:
-    - echo "Building the applicaton..."
+    - echo "Building the applicaton..." > build.log
     - npm run build
   artifacts:
     paths:
       - build.log
+  after_script:
+    - rm -rf dist
+    - echo "Build cleanup complete."
 
 deploy_job:
   stage: deploy
   script:
-    - echo "Deploying to $ENVIRONMENT environment..."
+    - echo "Deploying to $ENVIRONMENT stagging environment..."
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   when: manual
+  after_script:
+    - echo "Pipeline completed. Check for any errors."
 
 cleanup:
   stage: cleanup
